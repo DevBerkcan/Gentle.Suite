@@ -73,6 +73,7 @@ export interface CustomerDetail {
   dataSourceNote?: string | null;
   privacyNoticeSentAt?: string | null;
   privacyNoticeVersion?: string | null;
+  eInvoiceBuyerReference?: string | null;
 }
 
 export interface DuplicateHit {

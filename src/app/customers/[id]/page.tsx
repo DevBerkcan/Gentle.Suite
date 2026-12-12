@@ -286,6 +286,7 @@ export default function CustomerDetailPage() {
       website: customer.website || "",
       taxId: customer.taxId || "",
       vatId: customer.vatId || "",
+      eInvoiceBuyerReference: customer.eInvoiceBuyerReference || "",
       status: customer.status || "Active",
     });
     setEditing(true);
@@ -375,6 +376,11 @@ export default function CustomerDetailPage() {
                   <div><label className="block text-sm text-muted mb-1">USt-ID</label><input value={editForm.vatId} onChange={e => setEditForm({ ...editForm, vatId: e.target.value })} className="w-full px-3 py-2 border border-border rounded-lg" /></div>
                 </div>
                 <div>
+                  <label className="block text-sm text-muted mb-1">Leitweg-ID / Käuferreferenz (E-Rechnung)</label>
+                  <input value={editForm.eInvoiceBuyerReference} onChange={e => setEditForm({ ...editForm, eInvoiceBuyerReference: e.target.value })} placeholder="z. B. 991-12345-67 – nur falls der Kunde sie vorgibt" maxLength={100} className="w-full px-3 py-2 border border-border rounded-lg" />
+                  <p className="text-xs text-muted mt-1">Wenn gesetzt, geht jede Rechnung zusätzlich als XRechnung (XML) an den Kunden. Ohne Angabe enthält die PDF die E-Rechnung (ZUGFeRD) mit der Kundennummer als Referenz.</p>
+                </div>
+                <div>
                   <label className="block text-sm text-muted mb-1">Status</label>
                   <select value={editForm.status} onChange={e => setEditForm({ ...editForm, status: e.target.value })} className="w-full px-3 py-2 border border-border rounded-lg">
                     <option value="Lead">Lead</option>
@@ -395,6 +401,7 @@ export default function CustomerDetailPage() {
                 <div className="flex justify-between"><span className="text-muted">Website</span><span>{customer.website ? <a href={customer.website} target="_blank" className="text-primary hover:underline">{customer.website}</a> : "—"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Steuer-Nr.</span><span>{customer.taxId || "—"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">USt-ID</span><span>{customer.vatId || "—"}</span></div>
+                <div className="flex justify-between"><span className="text-muted">E-Rechnung</span><span>{customer.eInvoiceBuyerReference ? `XRechnung · ${customer.eInvoiceBuyerReference}` : "ZUGFeRD-PDF"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Mahnwesen</span><span>{reminderStop ? "Gestoppt" : "Aktiv"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Datenquelle</span><span>{DATA_SOURCE_LABELS[customer.dataSource as string] || "—"}{customer.dataSourceNote ? ` (${customer.dataSourceNote})` : ""}</span></div>
                 <div className="flex justify-between items-center"><span className="text-muted">Datenschutzhinweis</span>
