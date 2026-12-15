@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, ArrowUpRight, CheckCircle2, Clock3, RefreshCw, AlertCircle, Repeat2, Wallet } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { api } from "@/lib/api";
+import SmallBusinessBanner from "@/app/components/SmallBusinessBanner";
 import type { BillingOverview, DashboardOverview } from "@/types/dashboard";
 import type { PaymentMonitoring } from "@/types/api";
 
@@ -90,6 +91,7 @@ export default function DashboardPage() {
         <button onClick={() => void loadData()} disabled={refreshing} aria-label="Dashboard aktualisieren" className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm disabled:opacity-50 hover:bg-background"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} aria-hidden="true" /><span className="hidden sm:inline">Aktualisieren</span></button>
       </div>
     </header>
+    <SmallBusinessBanner />
     {monitoring && (monitoring.counts.critical > 0 || monitoring.counts.warning > 0) && (
       <Link href="/monitoring" className={`flex flex-wrap items-center gap-3 rounded-2xl border px-5 py-4 transition-colors ${monitoring.counts.critical > 0 ? "border-danger/30 bg-danger/5 hover:bg-danger/10" : "border-warning/30 bg-warning/5 hover:bg-warning/10"}`}>
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${monitoring.counts.critical > 0 ? "bg-danger text-white" : "bg-warning text-white"}`}><Activity size={18} aria-hidden="true" /></span>
