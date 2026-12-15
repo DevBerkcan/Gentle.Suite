@@ -81,6 +81,7 @@ async function handlePdfDownload() {
         quantity: l.quantity ?? 1,
         unitPrice: l.unitPrice ?? 0,
         vatPercent: l.vatPercent ?? 19,
+        discountPercent: l.discountPercent ?? 0,
         sortOrder: i
       }));
       setForm(nextForm);
@@ -109,6 +110,7 @@ async function handlePdfDownload() {
         quantity: Number(l.quantity || 0),
         unitPrice: Number(l.unitPrice || 0),
         vatPercent: Number(l.vatPercent || 0),
+        discountPercent: Number(l.discountPercent || 0),
         sortOrder: i
       }))
     });
@@ -132,7 +134,7 @@ async function handlePdfDownload() {
   }
 
   function addLine() {
-    setFormLines([...formLines, { title: "", description: "", unit: "Stk.", quantity: 1, unitPrice: 0, vatPercent: 19, sortOrder: formLines.length }]);
+    setFormLines([...formLines, { title: "", description: "", unit: "Stk.", quantity: 1, unitPrice: 0, vatPercent: 19, discountPercent: 0, sortOrder: formLines.length }]);
   }
 
   function removeLine(idx: number) {
@@ -346,11 +348,12 @@ async function handlePdfDownload() {
             {formLines.map((l: any, i: number) => (
               <div key={i} className="border border-border rounded-lg p-3">
                 <div className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-4"><label className="block text-xs text-muted mb-1">Titel</label><input value={l.title} onChange={e => updateLine(i, "title", e.target.value)} className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
+                  <div className="col-span-3"><label className="block text-xs text-muted mb-1">Titel</label><input value={l.title} onChange={e => updateLine(i, "title", e.target.value)} className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
                   <div className="col-span-2"><label className="block text-xs text-muted mb-1">Menge</label><input type="number" min="1" value={l.quantity} onChange={e => updateLine(i, "quantity", Number(e.target.value))} className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
                   <div className="col-span-2"><label className="block text-xs text-muted mb-1">Einheit</label><input value={l.unit} onChange={e => updateLine(i, "unit", e.target.value)} className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
                   <div className="col-span-2"><label className="block text-xs text-muted mb-1">Preis</label><input type="number" step="0.01" value={l.unitPrice} onChange={e => updateLine(i, "unitPrice", Number(e.target.value))} className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
                   <div className="col-span-1"><label className="block text-xs text-muted mb-1">MwSt%</label><select value={l.vatPercent} onChange={e => updateLine(i, "vatPercent", Number(e.target.value))} className="w-full px-1 py-1.5 border border-border rounded text-sm"><option value={19}>19</option><option value={7}>7</option><option value={0}>0</option></select></div>
+                  <div className="col-span-1"><label className="block text-xs text-muted mb-1">Rabatt %</label><input type="number" min="0" max="100" step="1" value={l.discountPercent ?? 0} onChange={e => updateLine(i, "discountPercent", Math.min(100, Math.max(0, Number(e.target.value))))} className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
                   <div className="col-span-1"><button onClick={() => removeLine(i)} className="px-2 py-1.5 text-danger text-sm hover:bg-red-50 rounded">x</button></div>
                 </div>
                 <div className="mt-2"><input value={l.description || ""} onChange={e => updateLine(i, "description", e.target.value)} placeholder="Beschreibung (optional)" className="w-full px-2 py-1.5 border border-border rounded text-sm" /></div>
@@ -364,7 +367,7 @@ async function handlePdfDownload() {
               {invoice.lines?.map((l: any, i: number) => (
                 <tr key={i} className="border-b border-border">
                   <td className="px-4 py-3 text-sm text-muted">{i + 1}</td>
-                  <td className="px-4 py-3"><span className="text-sm font-medium">{l.title}</span>{l.description && <p className="text-xs text-muted">{l.description}</p>}</td>
+                  <td className="px-4 py-3"><span className="text-sm font-medium">{l.title}</span>{l.description && <p className="text-xs text-muted">{l.description}</p>}{!!l.discountPercent && <p className="text-xs text-amber-700">abzgl. {l.discountPercent} % Rabatt</p>}</td>
                   <td className="px-4 py-3 text-sm text-right">{l.quantity}</td>
                   <td className="px-4 py-3 text-sm">{l.unit || "Stk"}</td>
                   <td className="px-4 py-3 text-sm text-right">{l.unitPrice?.toFixed(2)} EUR</td>
