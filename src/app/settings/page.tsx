@@ -246,7 +246,7 @@ export default function SettingsPage() {
               <label className="block text-sm font-medium mb-1">Buchfuehrung</label>
               <select value={form.accountingMode || "EUR"} onChange={e => f("accountingMode", e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg">
                 <option value="EUR">Einnahmen-Ueberschuss-Rechnung (EUR)</option>
-                <option value="Bilanz">Bilanzierung</option>
+                <option value="DoublEntry">Bilanzierung (doppelte Buchführung)</option>
               </select>
             </div>
             <div>
