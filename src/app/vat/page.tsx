@@ -77,16 +77,18 @@ export default function VatPage() {
     finally { setElsterDownloading(false); }
   }
 
-  function copyToClipboard(val: number) {
-    navigator.clipboard.writeText(val.toFixed(2).replace(".", ","));
+  // KZ 81/86/46 sind Bemessungsgrundlagen in vollen Euro, alle anderen Kennzahlen mit Cent
+  const wholeEuroKz = ["81", "86", "46"];
+  const kzText = (kz: string, val: number) => wholeEuroKz.includes(kz) ? String(Math.trunc(val)) : val.toFixed(2).replace(".", ",");
+  function copyToClipboard(text: string) {
+    navigator.clipboard.writeText(text);
   }
 
   const fmt = (n: number) => n.toFixed(2).replace(".", ",") + " EUR";
-  const fmtKz = (n: number) => n.toFixed(2).replace(".", ",");
 
   return (
     <div className="p-8 max-w-6xl">
-      <h1 className="text-2xl font-bold mb-6">USt-Voranmeldung</h1>
+      <h1 className="text-2xl font-bold mb-6">{smallBusiness ? "Umsatzsteuer (Kleinunternehmer)" : "USt-Voranmeldung"}</h1>
 
       {error && <div className="bg-red-50 text-danger px-4 py-2 rounded-lg mb-4 text-sm">{error}<button onClick={() => setError("")} className="ml-2 font-bold">x</button></div>}
       {success && <div className="bg-green-50 text-success px-4 py-2 rounded-lg mb-4 text-sm">{success}</div>}
@@ -112,60 +114,101 @@ export default function VatPage() {
 
       {report && (
         <>
+          {report.smallBusiness && (
+            <section className="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl p-5 mb-6 text-sm">
+              <h2 className="font-semibold mb-1">Kleinunternehmer (§ 19 UStG)</h2>
+              <ul className="list-disc pl-5 space-y-0.5">
+                <li>Du stellst Rechnungen ohne Umsatzsteuer aus und darfst keine Vorsteuer aus Ausgaben abziehen.</li>
+                <li>Eine Umsatzsteuer-Voranmeldung musst du dafür nicht abgeben; seit 2025 in der Regel auch keine Umsatzsteuer-Jahreserklärung, solange das Finanzamt sie nicht anfordert.</li>
+                <li>Ausnahme: Steht auf einer Rechnung trotzdem Umsatzsteuer, schuldest du diesen Betrag (§ 14c UStG), bis die Rechnung berichtigt ist.</li>
+              </ul>
+              <p className="text-xs mt-2 opacity-80">Allgemeiner Hinweis, keine Steuerberatung – im Zweifel mit dem Steuerberater klären.</p>
+            </section>
+          )}
+
+          {report.smallBusiness && report.unjustifiedVat !== 0 && (
+            <section className="bg-red-50 border border-red-200 text-red-900 rounded-xl p-5 mb-6 text-sm">
+              <h2 className="font-semibold mb-1">Ausgewiesene Umsatzsteuer: {fmt(report.unjustifiedVat)}</h2>
+              <p>
+                {(report.vatDocuments ?? []).length === 1 ? "Die Rechnung" : "Die Rechnungen"} {(report.vatDocuments ?? []).join(", ")} {(report.vatDocuments ?? []).length === 1 ? "weist" : "weisen"} Umsatzsteuer aus.
+                Als Kleinunternehmer schuldest du diesen Betrag nach § 14c UStG. Entweder die Rechnung berichtigen (Storno und neue Rechnung ohne Umsatzsteuer an den Kunden)
+                oder den Betrag in einer Voranmeldung für diesen Monat melden (KZ 69) – bitte mit dem Steuerberater abstimmen.
+              </p>
+            </section>
+          )}
+
           {/* Summary cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-            <div className="bg-surface rounded-xl border border-border p-4">
-              <p className="text-xs text-muted mb-1">USt 19%</p>
-              <p className="text-lg font-bold">{fmt(report.outputVat19)}</p>
+          {report.smallBusiness ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">Umsatz ohne USt (§ 19)</p>
+                <p className="text-lg font-bold">{fmt(report.noVatRevenue ?? 0)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">Ausgewiesene USt (§ 14c)</p>
+                <p className={`text-lg font-bold ${report.unjustifiedVat ? "text-danger" : ""}`}>{fmt(report.unjustifiedVat ?? 0)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">Vorsteuer (nicht abziehbar)</p>
+                <p className="text-lg font-bold text-muted">{fmt(report.nonDeductibleInputVat ?? 0)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">An das Finanzamt</p>
+                <p className={`text-lg font-bold ${report.payableTax > 0 ? "text-danger" : ""}`}>{fmt(report.payableTax)}</p>
+              </div>
             </div>
-            <div className="bg-surface rounded-xl border border-border p-4">
-              <p className="text-xs text-muted mb-1">USt 7%</p>
-              <p className="text-lg font-bold">{fmt(report.outputVat7)}</p>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">USt 19%</p>
+                <p className="text-lg font-bold">{fmt(report.outputVat19)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">USt 7%</p>
+                <p className="text-lg font-bold">{fmt(report.outputVat7)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">Umsatzsteuer gesamt</p>
+                <p className="text-lg font-bold text-danger">{fmt(report.totalOutputVat)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">Vorsteuer</p>
+                <p className="text-lg font-bold text-success">{fmt(report.inputVat)}</p>
+              </div>
+              <div className="bg-surface rounded-xl border border-border p-4">
+                <p className="text-xs text-muted mb-1">Zahllast</p>
+                <p className={`text-lg font-bold ${report.payableTax >= 0 ? "text-danger" : "text-success"}`}>{fmt(report.payableTax)}</p>
+              </div>
             </div>
-            <div className="bg-surface rounded-xl border border-border p-4">
-              <p className="text-xs text-muted mb-1">Umsatzsteuer gesamt</p>
-              <p className="text-lg font-bold text-danger">{fmt(report.totalOutputVat)}</p>
-            </div>
-            <div className="bg-surface rounded-xl border border-border p-4">
-              <p className="text-xs text-muted mb-1">Vorsteuer</p>
-              <p className="text-lg font-bold text-success">{fmt(report.inputVat)}</p>
-            </div>
-            <div className="bg-surface rounded-xl border border-border p-4">
-              <p className="text-xs text-muted mb-1">Zahllast</p>
-              <p className={`text-lg font-bold ${report.payableTax >= 0 ? "text-danger" : "text-success"}`}>{fmt(report.payableTax)}</p>
-            </div>
-          </div>
+          )}
 
           {/* ELSTER Kennzahlen */}
+          {report.smallBusiness && !(report.kennzahlen ?? []).length ? (
+            <section className="bg-surface border border-border rounded-xl p-6 mb-6 text-sm">
+              <h2 className="font-semibold">ELSTER UStVA</h2>
+              <p className="text-muted mt-1">{MONTHS[month - 1]} {year}: keine Umsatzsteuer ausgewiesen – als Kleinunternehmer ist keine Voranmeldung nötig.</p>
+            </section>
+          ) : (
           <section className="bg-surface border border-border rounded-xl p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="font-semibold">ELSTER UStVA – Kennzahlen</h2>
-                <p className="text-xs text-muted mt-0.5">{MONTHS[month - 1]} {year} · Werte direkt ins ELSTER Online Portal übertragen</p>
+                <p className="text-xs text-muted mt-0.5">{MONTHS[month - 1]} {year} · Werte ins ELSTER Online Portal übertragen (KZ 81/86 in vollen Euro, ELSTER berechnet die Steuer)</p>
               </div>
               <button onClick={handleElsterDownload} disabled={elsterDownloading} className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium hover:bg-background disabled:opacity-50">
                 {elsterDownloading ? "Wird erstellt…" : "ELSTER-XML herunterladen"}
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-              {[
-                { kz: "81", label: "Lieferungen/Leistungen 19% – Nettobetrag", value: report.netBase19 ?? 0 },
-                { kz: "83", label: "Umsatzsteuer 19%", value: report.outputVat19 },
-                { kz: "86", label: "Lieferungen/Leistungen 7% – Nettobetrag", value: report.netBase7 ?? 0 },
-                { kz: "85", label: "Umsatzsteuer 7%", value: report.outputVat7 },
-                { kz: "66", label: "Abziehbare Vorsteuerbeträge", value: report.inputVat },
-                report.payableTax >= 0
-                  ? { kz: "69", label: "Verbleibende USt-Zahllast", value: report.payableTax }
-                  : { kz: "67", label: "Erstattungsbetrag", value: -report.payableTax },
-              ].map(({ kz, label, value }) => (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 text-sm">
+              {(report.kennzahlen ?? []).map(({ kz, label, value }: { kz: string; label: string; value: number }) => (
                 <div key={kz} className="flex items-center justify-between bg-background rounded-lg px-4 py-2.5 gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-0.5 rounded shrink-0">KZ {kz}</span>
-                    <span className="text-muted truncate">{label}</span>
+                    <span className="text-muted truncate" title={label}>{label}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono font-medium">{fmtKz(value)}</span>
-                    <button onClick={() => copyToClipboard(value)} title="Kopieren" className="text-muted hover:text-text text-xs px-1.5 py-0.5 border border-border rounded hover:bg-surface">
+                    <span className="font-mono font-medium">{kzText(kz, value)}</span>
+                    <button onClick={() => copyToClipboard(kzText(kz, value))} title="Kopieren" className="text-muted hover:text-text text-xs px-1.5 py-0.5 border border-border rounded hover:bg-surface">
                       📋
                     </button>
                   </div>
@@ -176,11 +219,12 @@ export default function VatPage() {
               → <a href="https://www.elster.de" target="_blank" rel="noopener noreferrer" className="underline hover:text-text">ELSTER Online Portal öffnen</a>
             </p>
           </section>
+          )}
 
           {/* Invoice lines */}
           {report.invoiceLines?.length > 0 && (
             <section className="bg-surface rounded-xl border border-border p-6 mb-6">
-              <h2 className="font-semibold mb-4">Rechnungen (Umsatzsteuer)</h2>
+              <h2 className="font-semibold mb-4">{report.smallBusiness ? "Rechnungen" : "Rechnungen (Umsatzsteuer)"}</h2>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left">
@@ -211,7 +255,7 @@ export default function VatPage() {
           {/* Expense lines */}
           {report.expenseLines?.length > 0 && (
             <section className="bg-surface rounded-xl border border-border p-6 mb-6">
-              <h2 className="font-semibold mb-4">Ausgaben (Vorsteuer)</h2>
+              <h2 className="font-semibold mb-4">{report.smallBusiness ? "Ausgaben (Vorsteuer als Kleinunternehmer nicht abziehbar)" : "Ausgaben (Vorsteuer)"}</h2>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left">
