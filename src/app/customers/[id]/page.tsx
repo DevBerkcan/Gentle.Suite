@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { berlinDate } from "@/lib/berlinDate";
 import { Trash2 } from "lucide-react";
 import { ContractAiButton } from "@/components/ContractAiButton";
 
@@ -89,7 +90,7 @@ export default function CustomerDetailPage() {
   const loadCustomer = () => api.customer(id).then((c) => { setCustomer(c); setReminderStop(!!c.reminderStop); }).catch(() => setError("Kunde nicht gefunden"));
 
   async function handleMarkPrivacyNoticeSent() {
-    const version = window.prompt("Version des bereitgestellten Datenschutzhinweises (z.B. Datum oder Versionsnummer):", new Date().toISOString().slice(0, 10));
+    const version = window.prompt("Version des bereitgestellten Datenschutzhinweises (z.B. Datum oder Versionsnummer):", berlinDate());
     if (!version) return;
     try {
       await api.markPrivacyNoticeSent(id, { version });

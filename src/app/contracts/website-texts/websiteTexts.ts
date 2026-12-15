@@ -1,3 +1,4 @@
+import { berlinDate } from "@/lib/berlinDate";
 /* Generator für Website-Rechtstexte der Kunden (Impressum, Datenschutzerklärung, Barrierefreiheitserklärung).
    Eigene Formulierungen der Gentle Group. Die Texte sind Generator-Ergebnisse auf Basis der Kundenangaben —
    laut Agenturvertrag prüft der Kunde sie selbst; eine Rechtsberatung ist damit nicht verbunden. */
@@ -55,7 +56,7 @@ export function emptyConfig(): WebsiteLegalConfig {
       vatId: "", wirtschaftsId: "", registerCourt: "", registerNumber: "", supervisoryAuthority: "", chamber: "", professionTitle: "", professionCountry: "Deutschland", professionRules: "", liabilityInsurance: "", contentResponsible: "" },
     privacy: { state: "NW", dpo: "", hostingName: "", hostingAddress: "", hostingOutsideEu: false, contactForm: true, emailPhone: true, consentTool: "",
       ga4: false, matomo: false, clarity: false, maps: false, youtube: false, localFonts: true, newsletterProvider: "", bookingProvider: "", socialLinks: true, applications: false, paymentProviders: "", extra: "" },
-    a11y: { service: "", status: "partial", limitations: "", measures: "", date: new Date().toISOString().slice(0, 10), contactEmail: "", contactPhone: "" },
+    a11y: { service: "", status: "partial", limitations: "", measures: "", date: berlinDate(), contactEmail: "", contactPhone: "" },
   };
 }
 
