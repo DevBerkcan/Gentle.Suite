@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import EInvoiceView from "@/app/components/EInvoiceView";
 import type { EInvoiceView as EInvoiceViewData } from "@/types/einvoice";
+import { berlinDate } from "@/lib/berlinDate";
 
 export default function ExpenseDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -42,7 +43,7 @@ export default function ExpenseDetailPage() {
       expenseCategoryId: exp.category?.id || "",
       isRecurring: exp.isRecurring || false,
       recurringInterval: exp.recurringInterval || "Monthly",
-      recurringNextDate: exp.recurringNextDate?.split("T")[0] || "",
+      recurringNextDate: berlinDate(exp.recurringNextDate),
     });
     setEditing(true);
   };

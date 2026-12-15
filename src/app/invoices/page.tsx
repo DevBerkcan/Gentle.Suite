@@ -4,6 +4,7 @@ import { useFiscalYear, withFiscalYear } from "@/lib/fiscalYear";
 import { ClosedYearListNotice } from "@/app/components/FiscalYear";
 import { api } from "@/lib/api";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { berlinDate } from "@/lib/berlinDate";
 
 const emptyLine = () => ({
   serviceCatalogItemId: null as string | null,
@@ -153,7 +154,7 @@ export default function InvoicesPage() {
   const [xmlDownloading, setXmlDownloading] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [payingInvoice, setPayingInvoice] = useState<any | null>(null);
-  const [listPaymentForm, setListPaymentForm] = useState({ amount: 0, paymentDate: new Date().toISOString().split("T")[0], paymentMethod: "BankTransfer", reference: "", note: "" });
+  const [listPaymentForm, setListPaymentForm] = useState({ amount: 0, paymentDate: berlinDate(), paymentMethod: "BankTransfer", reference: "", note: "" });
   const [page, setPage] = useState(1);
   const pageSize = 20;
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -496,7 +497,7 @@ const save = async () => {
     try {
       await api.recordPayment(payingInvoice.id, listPaymentForm);
       setPayingInvoice(null);
-      setListPaymentForm({ amount: 0, paymentDate: new Date().toISOString().split("T")[0], paymentMethod: "BankTransfer", reference: "", note: "" });
+      setListPaymentForm({ amount: 0, paymentDate: berlinDate(), paymentMethod: "BankTransfer", reference: "", note: "" });
       setSuccess("Zahlung erfasst.");
       setTimeout(() => setSuccess(""), 4000);
       load(filters, page);
@@ -689,7 +690,7 @@ const save = async () => {
                   )}
                   {i.status !== "Cancelled" && i.type !== "Cancellation" && (
                     <button
-                      onClick={(e) => { e.stopPropagation(); setListPaymentForm({ amount: i.grossTotal ?? 0, paymentDate: new Date().toISOString().split("T")[0], paymentMethod: "BankTransfer", reference: "", note: "" }); setPayingInvoice(i); }}
+                      onClick={(e) => { e.stopPropagation(); setListPaymentForm({ amount: i.grossTotal ?? 0, paymentDate: berlinDate(), paymentMethod: "BankTransfer", reference: "", note: "" }); setPayingInvoice(i); }}
                       className="text-xs px-2 py-1 bg-green-50 text-success rounded-full hover:bg-green-100"
                     >
                       Zahlung
