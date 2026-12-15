@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { ClosedYearDocumentNotice } from "@/app/components/FiscalYear";
+import { berlinDate } from "@/lib/berlinDate";
 
 function asInvoiceStatus(value: any) {
   if (typeof value === "number") {
@@ -40,7 +41,7 @@ export default function InvoiceDetailPage() {
   const [form, setForm] = useState<any>({});
   const [formLines, setFormLines] = useState<any[]>([]);
   const [showPayment, setShowPayment] = useState(false);
-  const [paymentForm, setPaymentForm] = useState({ amount: 0, paymentDate: new Date().toISOString().split("T")[0], paymentMethod: "BankTransfer", reference: "", note: "" });
+  const [paymentForm, setPaymentForm] = useState({ amount: 0, paymentDate: berlinDate(), paymentMethod: "BankTransfer", reference: "", note: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [initialSnapshot, setInitialSnapshot] = useState("");
@@ -71,8 +72,8 @@ async function handlePdfDownload() {
         outroText: inv.outroText || "",
         notes: inv.notes || "",
         taxMode: asTaxMode(inv.taxMode) || "Standard",
-        invoiceDate: inv.invoiceDate?.split("T")[0] || "",
-        dueDate: inv.dueDate?.split("T")[0] || ""
+        invoiceDate: berlinDate(inv.invoiceDate),
+        dueDate: berlinDate(inv.dueDate)
       };
       const nextLines = (inv.lines || []).map((l: any, i: number) => ({
         title: l.title || "",
@@ -190,7 +191,7 @@ async function handlePdfDownload() {
     try {
       await api.recordPayment(id, paymentForm);
       setShowPayment(false);
-      setPaymentForm({ amount: 0, paymentDate: new Date().toISOString().split("T")[0], paymentMethod: "BankTransfer", reference: "", note: "" });
+      setPaymentForm({ amount: 0, paymentDate: berlinDate(), paymentMethod: "BankTransfer", reference: "", note: "" });
       setSuccess("Zahlung erfasst");
       loadInvoice();
       setTimeout(() => setSuccess(""), 3000);

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { berlinDate } from "@/lib/berlinDate";
 
 type Tab = "journal" | "accounts" | "bank";
 
@@ -10,7 +11,7 @@ export default function AccountingPage() {
   const [accounts, setAccounts] = useState<any[]>([]);
   const [bank, setBank] = useState<any>(null);
   const [showNew, setShowNew] = useState(false);
-  const [form, setForm] = useState({ bookingDate: new Date().toISOString().slice(0, 10), description: "", reference: "", lines: [{ accountNumber: "", accountName: "", isDebit: true, amount: 0, note: "" }, { accountNumber: "", accountName: "", isDebit: false, amount: 0, note: "" }] });
+  const [form, setForm] = useState({ bookingDate: berlinDate(), description: "", reference: "", lines: [{ accountNumber: "", accountName: "", isDebit: true, amount: 0, note: "" }, { accountNumber: "", accountName: "", isDebit: false, amount: 0, note: "" }] });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -34,7 +35,7 @@ export default function AccountingPage() {
     try {
       await api.createJournalEntry({ bookingDate: form.bookingDate, description: form.description, reference: form.reference, lines: form.lines });
       setShowNew(false);
-      setForm({ bookingDate: new Date().toISOString().slice(0, 10), description: "", reference: "", lines: [{ accountNumber: "", accountName: "", isDebit: true, amount: 0, note: "" }, { accountNumber: "", accountName: "", isDebit: false, amount: 0, note: "" }] });
+      setForm({ bookingDate: berlinDate(), description: "", reference: "", lines: [{ accountNumber: "", accountName: "", isDebit: true, amount: 0, note: "" }, { accountNumber: "", accountName: "", isDebit: false, amount: 0, note: "" }] });
       setSuccess("Buchung erstellt");
       setTimeout(() => setSuccess(""), 3000);
       loadJournal();
