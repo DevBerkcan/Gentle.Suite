@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import EInvoiceView from "@/app/components/EInvoiceView";
+import type { EInvoiceView as EInvoiceViewData } from "@/types/einvoice";
 
 export default function ExpenseDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -12,11 +14,18 @@ export default function ExpenseDetailPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [downloading, setDownloading] = useState(false);
+  const [einv, setEinv] = useState<EInvoiceViewData | null>(null);
+  const [showEinv, setShowEinv] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = () => {
     if (id) api.expense(id).then(setExp).catch(() => setError("Ausgabe nicht gefunden"));
   };
+
+  useEffect(() => {
+    if (id && exp?.receiptPath) api.expenseEInvoice(id).then(setEinv).catch(() => setEinv(null));
+    else setEinv(null);
+  }, [id, exp?.receiptPath]);
 
   useEffect(() => {
     load();
@@ -262,6 +271,21 @@ export default function ExpenseDetailPage() {
   )}
   <input ref={fileRef} type="file" className="hidden" onChange={handleUpload} />
 </div>
+
+{einv && (
+  <div className="bg-surface rounded-xl border border-border p-6 mt-4">
+    <div className="flex items-center justify-between mb-3">
+      <h2 className="font-semibold">E-Rechnung</h2>
+      <button onClick={() => setShowEinv(v => !v)} className="text-sm text-primary hover:underline">{showEinv ? "Ausblenden" : "Lesbar anzeigen"}</button>
+    </div>
+    {showEinv ? <EInvoiceView view={einv} /> : (
+      <p className="text-sm text-muted">
+        {einv.seller.name} · Nr. {einv.invoiceNumber} · {einv.grossTotal.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € brutto.
+        Maßgeblich ist die gespeicherte Originaldatei (Beleg).
+      </p>
+    )}
+  </div>
+)}
 
     </div>
   );

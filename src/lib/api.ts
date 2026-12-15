@@ -35,6 +35,7 @@ import type {
   SetCollectionDayRequest,
 } from "@/types/api";
 import type { DashboardOverview } from "@/types/dashboard";
+import type { EInvoiceImportResult, EInvoiceView, SmallBusinessLimit } from "@/types/einvoice";
 import {
   CUSTOMER_STATUS,
   EXPENSE_STATUS,
@@ -337,6 +338,23 @@ updateExpense: (id: string, data: any) => {
     if (!res.ok) throw new Error(await res.text());
   },
   receiptUrl: (id: string) => `${API}/api/expenses/${id}/receipt`,
+  /** Eingangs-E-Rechnung (XML oder ZUGFeRD-PDF) → Ausgaben-Entwurf; force = trotz Dublette importieren. */
+  importEInvoice: async (file: File, force = false): Promise<EInvoiceImportResult> => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const fd = new FormData(); fd.append("file", file);
+    const res = await fetch(`${API}/api/expenses/import-einvoice${force ? "?force=true" : ""}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: fd });
+    if (!res.ok) { const raw = await res.text(); let msg = raw; try { const p = JSON.parse(raw); msg = p?.error || p?.message || raw; } catch {} throw new Error(msg || `HTTP ${res.status}`); }
+    return res.json();
+  },
+  /** Lesbare Sicht einer als Beleg gespeicherten E-Rechnung; null, wenn der Beleg keine E-Rechnung ist. */
+  expenseEInvoice: async (id: string): Promise<EInvoiceView | null> => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const res = await fetch(`${API}/api/expenses/${id}/einvoice`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  },
+  smallBusinessLimit: () => apiFetch<SmallBusinessLimit>("/dashboard/small-business"),
   downloadReceipt: async (id: string): Promise<Blob> => {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
   const res = await fetch(`${API}/api/expenses/${id}/receipt`, {

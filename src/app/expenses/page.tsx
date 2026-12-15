@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import EInvoiceView from "@/app/components/EInvoiceView";
+import type { EInvoiceImportResult } from "@/types/einvoice";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 const defaultForm = {
@@ -30,6 +32,27 @@ export default function ExpensesPage() {
   const [showCatMgr, setShowCatMgr] = useState(false);
   const [catForm, setCatForm] = useState({ name: "", accountNumber: "", sortOrder: 0 });
   const [editCatId, setEditCatId] = useState<string | null>(null);
+
+  const importInput = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState<EInvoiceImportResult | null>(null);
+
+  async function handleImport(file: File, force = false) {
+    setImporting(true);
+    setError("");
+    try {
+      const res = await api.importEInvoice(file, force);
+      setImported(res);
+      loadExpenses(page);
+    } catch (err: any) {
+      const msg: string = err?.message || "E-Rechnung konnte nicht importiert werden";
+      if (!force && msg.includes("bereits als") && confirm(`${msg}\n\nTrotzdem noch einmal importieren?`)) { await handleImport(file, true); return; }
+      setError(msg);
+    } finally {
+      setImporting(false);
+      if (importInput.current) importInput.current.value = "";
+    }
+  }
 
   const loadCats = () => api.expenseCategories().then(setCats).catch(() => {});
   const loadExpenses = (p = 1) =>
@@ -117,6 +140,10 @@ export default function ExpensesPage() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setShowCatMgr(true)} className="px-4 py-2 border border-border rounded-lg text-sm font-medium hover:bg-background">Kategorien</button>
+          <input ref={importInput} type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" className="hidden"
+            onChange={e => { const f = e.target.files?.[0]; if (f) handleImport(f); }} />
+          <button onClick={() => importInput.current?.click()} disabled={importing} title="XRechnung oder ZUGFeRD/Factur-X (XML oder PDF mit eingebetteter XML)"
+            className="px-4 py-2 border border-border rounded-lg text-sm font-medium whitespace-nowrap hover:bg-background disabled:opacity-50">{importing ? "Wird gelesen…" : "E-Rechnung importieren"}</button>
           <button onClick={() => setShowNew(true)} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium">+ Neue Ausgabe</button>
         </div>
       </div>
@@ -148,6 +175,7 @@ export default function ExpensesPage() {
                 <td className="px-4 py-3 flex items-center gap-2">
                   {e.supplier}
                   {e.isRecurring && <span className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full">Wiederkehrend</span>}
+                  {e.eInvoiceFormat && <span className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full" title={e.eInvoiceFormat}>E-Rechnung</span>}
                 </td>
                 <td className="px-4 py-3 text-sm text-muted">{e.categoryName}</td>
                 <td className="px-4 py-3 text-right font-medium">{e.grossAmount?.toFixed(2)} EUR</td>
@@ -278,6 +306,23 @@ export default function ExpensesPage() {
                 <button type="button" onClick={() => { setShowNew(false); setFieldErrors({}); }} className="px-4 py-2 border border-border rounded-lg text-sm">Abbrechen</button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+    {imported && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => setImported(null)}>
+          <div className="bg-surface rounded-xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={ev => ev.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-1">E-Rechnung importiert</h2>
+            <p className="text-sm text-muted mb-4">
+              Als Entwurf angelegt: {imported.expenses.map(x => x.expenseNumber).join(", ")}. Die Originaldatei ist als Beleg gespeichert.
+              Bitte Kategorie prüfen und die Ausgabe dann buchen.
+            </p>
+            {imported.warning && <div className="bg-amber-50 text-amber-900 px-3 py-2 rounded-lg mb-4 text-sm">{imported.warning}</div>}
+            <EInvoiceView view={imported.view} />
+            <div className="flex gap-2 mt-6">
+              {imported.expenses.length > 0 && <a href={`/expenses/${imported.expenses[0].id}`} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium">Ausgabe öffnen</a>}
+              <button onClick={() => setImported(null)} className="px-4 py-2 border border-border rounded-lg text-sm">Schließen</button>
+            </div>
           </div>
         </div>
       )}
