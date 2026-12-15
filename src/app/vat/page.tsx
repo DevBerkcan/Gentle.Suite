@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
 const MONTHS = [
@@ -19,6 +19,10 @@ export default function VatPage() {
   const [datevExpenses, setDatevExpenses] = useState(true);
   const [datevJournal, setDatevJournal] = useState(true);
   const [elsterDownloading, setElsterDownloading] = useState(false);
+  const [settings, setSettings] = useState<any>(null);
+  useEffect(() => { api.settings().then(setSettings).catch(() => {}); }, []);
+  const smallBusiness = settings?.defaultTaxMode === "SmallBusiness";
+  const datevNumbersMissing = settings && (!settings.datevConsultantNumber || !settings.datevClientNumber);
 
   async function loadReport() {
     setLoading(true);
@@ -256,6 +260,17 @@ export default function VatPage() {
               </button>
             </div>
           </div>
+          {settings && (
+            <div className="mt-3 text-xs text-muted space-y-1">
+              <p>
+                DATEV-Buchungsstapel, SKR03: Rechnungen 1400 an {smallBusiness ? "8195 (Erlöse Kleinunternehmer § 19 UStG, ohne Umsatzsteuer)" : "8400/8300 (USt 19 %/7 %), Reverse Charge 8337"};
+                Ausgaben auf das Konto der Kategorie (sonst 4900) an 1600{smallBusiness ? ", brutto ohne Vorsteuer" : ", mit Vorsteuer-Schlüssel 9/8"}.
+              </p>
+              {datevNumbersMissing && (
+                <p className="text-amber-700">Berater- und Mandantennummer fehlen noch — unter <a href="/settings" className="underline">Einstellungen → Steuern &amp; Recht</a> eintragen, sonst muss die Kanzlei sie beim Import ergänzen.</p>
+              )}
+            </div>
+          )}
         </>
       )}
     </div>

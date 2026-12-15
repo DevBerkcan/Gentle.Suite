@@ -249,6 +249,15 @@ export default function SettingsPage() {
                 <option value="Bilanz">Bilanzierung</option>
               </select>
             </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">DATEV-Beraternummer</label>
+              <input inputMode="numeric" placeholder="z. B. 1234567" value={form.datevConsultantNumber ?? ""} onChange={e => f("datevConsultantNumber", e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">DATEV-Mandantennummer</label>
+              <input inputMode="numeric" placeholder="z. B. 10001" value={form.datevClientNumber ?? ""} onChange={e => f("datevClientNumber", e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg" />
+            </div>
+            <p className="col-span-2 text-xs text-muted -mt-2">Beide Nummern bekommst du von der Steuerkanzlei. Sie stehen in der Kopfzeile des DATEV-Exports (USt-Seite), damit die Kanzlei die Datei direkt in DATEV einlesen kann.</p>
           </div>
         </section>
 
