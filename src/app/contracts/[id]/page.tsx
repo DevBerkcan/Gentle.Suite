@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
@@ -71,10 +72,8 @@ export default function AgencyContractDetailPage() {
 
   async function downloadPdf() {
     try {
-      const blob = await api.agencyContractPdfBlob(id);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const { blob, fileName } = await api.agencyContractPdfFile(id, `Vertrag_${contract?.contractNumber ?? ""}.pdf`);
+      saveBlob(blob, fileName);
     } catch {
       setError("PDF konnte nicht geladen werden");
     }

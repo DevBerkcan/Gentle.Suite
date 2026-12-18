@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
@@ -49,10 +50,8 @@ export default function InvoiceDetailPage() {
 
 async function handlePdfDownload() {
   try {
-    const blob = await api.invoicePdfBlob(id);
-    const url = URL.createObjectURL(blob);
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    const { blob, fileName } = await api.invoicePdfFile(id, `Rechnung_${invoice?.invoiceNumber ?? "Entwurf"}.pdf`);
+    saveBlob(blob, fileName);
   } catch { setError("PDF konnte nicht geladen werden"); }
 }
 
@@ -255,7 +254,7 @@ async function handlePdfDownload() {
         </div>
         <div className="flex gap-2">
 <button onClick={handlePdfDownload} className="px-4 py-2 border border-border rounded-lg text-sm font-medium hover:bg-background">
-  {invoiceStatus === "Draft" ? "Vorschau PDF" : "PDF"}
+  {invoiceStatus === "Draft" ? "PDF (Entwurf)" : "PDF"}
 </button>
           {invoiceStatus === "Draft" && (
             <>

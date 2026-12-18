@@ -1,3 +1,4 @@
+import { fetchFile } from "./download";
 import type {
   CustomerDetail,
   EstimateDetail,
@@ -267,18 +268,8 @@ export const api = {
   updateQuoteTemplate: (id: string, data: any) => apiFetch<QuoteTemplate>(`/quotes/templates/${id}`, { method: "PUT", body: JSON.stringify(data) }).then(normalizeQuoteTemplate),
   deleteQuoteTemplate: (id: string) => apiFetch<any>(`/quotes/templates/${id}`, { method: "DELETE" }),
   quotePdf: (id: string) => `${API}/api/quotes/${id}/pdf`,
-  quotePdfBlob: async (id: string) => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const res = await fetch(`${API}/api/quotes/${id}/pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) throw new Error(await res.text());
-    return res.blob();
-  },
-  invoicePdfBlob: async (id: string) => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const res = await fetch(`${API}/api/invoices/${id}/pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) throw new Error(await res.text());
-    return res.blob();
-  },
+  quotePdfFile: (id: string, fallback = "Angebot.pdf") => fetchFile(`${API}/api/quotes/${id}/pdf`, fallback),
+  invoicePdfFile: (id: string, fallback = "Rechnung.pdf") => fetchFile(`${API}/api/invoices/${id}/pdf`, fallback),
   // Approval (public)
   approval: (token: string) => apiFetch<QuoteDetail>(`/approval/${token}`).then(normalizeQuote),
   processApproval: (token: string, data: any) => apiFetch<any>(`/approval/${token}`, { method: "POST", body: JSON.stringify(data) }),
@@ -355,14 +346,7 @@ updateExpense: (id: string, data: any) => {
     return res.json();
   },
   smallBusinessLimit: () => apiFetch<SmallBusinessLimit>("/dashboard/small-business"),
-  downloadReceipt: async (id: string): Promise<Blob> => {
-  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-  const res = await fetch(`${API}/api/expenses/${id}/receipt`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-  if (!res.ok) throw new Error(await res.text());
-  return res.blob();
-},
+  downloadReceipt: (id: string, fallback = "Beleg") => fetchFile(`${API}/api/expenses/${id}/receipt`, fallback),
 
   // Subscriptions
   plans: () => apiFetch<any>("/subscriptions/plans"),
@@ -577,18 +561,8 @@ deleteServiceItem: (id: string) =>
   },
   deleteLegalTextAttachment: (id: string) => apiFetch<any>(`/legaltexts/${id}/attachment`, { method: "DELETE" }).then(normalizeLegalText),
   // Vorschau des PDFs, das für Text-AGB automatisch erzeugt und an Angebote/Verträge angehängt wird
-  legalTextPdfBlob: async (id: string) => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const res = await fetch(`${API}/api/legaltexts/${id}/pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) throw new Error(await res.text());
-    return res.blob();
-  },
-  legalTextAttachmentBlob: async (id: string) => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const res = await fetch(`${API}/api/legaltexts/${id}/attachment`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) throw new Error(await res.text());
-    return res.blob();
-  },
+  legalTextPdfFile: (id: string, fallback = "Rechtstext.pdf") => fetchFile(`${API}/api/legaltexts/${id}/pdf`, fallback),
+  legalTextAttachmentFile: (id: string, fallback = "Rechtstext.pdf") => fetchFile(`${API}/api/legaltexts/${id}/attachment`, fallback),
   // Payment Terms
   paymentTerms: () => apiFetch<any>("/paymentterms"),
   createPaymentTerm: (data: any) => apiFetch<any>("/paymentterms", { method: "POST", body: JSON.stringify(data) }),
@@ -711,13 +685,7 @@ deleteServiceItem: (id: string) =>
   updateContractClauseBlock: (id: string, data: any) => apiFetch<any>(`/contractclauseblocks/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteContractClauseBlock: (id: string) => apiFetch<any>(`/contractclauseblocks/${id}`, { method: "DELETE" }),
   agencyContractPdf: (id: string) => `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/agencycontracts/${id}/pdf`,
-  agencyContractPdfBlob: async (id: string) => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-    const res = await fetch(`${API}/api/agencycontracts/${id}/pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) throw new Error(await res.text());
-    return res.blob();
-  },
+  agencyContractPdfFile: (id: string, fallback = "Vertrag.pdf") => fetchFile(`${API}/api/agencycontracts/${id}/pdf`, fallback),
   // Schnittstellen: API-Schlüssel für GentleHub & Co.
   integrationKeys: () => apiFetch<any[]>("/integration-keys"),
   createIntegrationKey: (name: string) => apiFetch<any>("/integration-keys", { method: "POST", body: JSON.stringify({ name }) }),
@@ -751,15 +719,7 @@ deleteServiceItem: (id: string) =>
   duplicateEstimate: (id: string) => apiFetch<EstimateDetail>(`/estimates/${id}/duplicate`, { method: "POST" }),
   deleteEstimate: (id: string) => apiFetch<void>(`/estimates/${id}`, { method: "DELETE" }),
   createQuoteFromEstimate: (id: string, data: { priceMode: string }) => apiFetch<any>(`/estimates/${id}/create-quote`, { method: "POST", body: JSON.stringify(data) }),
-  estimatePdfBlob: async (id: string) => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-    const res = await fetch(`${API}/api/estimates/${id}/pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) throw new Error(await res.text());
-    const cd = res.headers.get("Content-Disposition") || "";
-    const m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd);
-    return { blob: await res.blob(), fileName: m ? decodeURIComponent(m[1]) : `Aufwandsschaetzung_${id}.pdf` };
-  },
+  estimatePdfFile: (id: string, fallback = "Aufwandsschaetzung.pdf") => fetchFile(`${API}/api/estimates/${id}/pdf`, fallback),
 };
 
 export interface ContractAiDraft {
