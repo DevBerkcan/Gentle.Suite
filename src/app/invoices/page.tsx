@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useRef, useState } from "react";
 import { useFiscalYear, withFiscalYear } from "@/lib/fiscalYear";
 import { ClosedYearListNotice } from "@/app/components/FiscalYear";
@@ -240,13 +241,11 @@ export default function InvoicesPage() {
     }
   };
 
-  const handlePdfDownload = async (invoiceId: string, e: React.MouseEvent) => {
+  const handlePdfDownload = async (invoiceId: string, invoiceNumber: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      const blob = await api.invoicePdfBlob(invoiceId);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const { blob, fileName } = await api.invoicePdfFile(invoiceId, `Rechnung_${invoiceNumber}.pdf`);
+      saveBlob(blob, fileName);
     } catch {
       setError("PDF konnte nicht geladen werden");
     }
@@ -674,7 +673,7 @@ const save = async () => {
                 </td>
                 <td className="px-4 py-3 flex items-center gap-2 flex-wrap">
                   <button
-                    onClick={(e) => handlePdfDownload(i.id, e)}
+                    onClick={(e) => handlePdfDownload(i.id, i.invoiceNumber, e)}
                     className="text-primary text-sm hover:underline"
                   >
                     PDF

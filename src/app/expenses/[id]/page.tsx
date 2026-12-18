@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
@@ -97,18 +98,8 @@ export default function ExpenseDetailPage() {
   const handleDownloadReceipt = async () => {
     setDownloading(true);
     try {
-      const blob = await api.downloadReceipt(id);
-      const fileName = exp.receiptPath
-        ? exp.receiptPath.split("/").pop() ?? "beleg"
-        : "beleg";
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      const { blob, fileName } = await api.downloadReceipt(id, `Beleg_${exp.supplier || "Ausgabe"}`);
+      saveBlob(blob, fileName);
     } catch {
       setError("Beleg konnte nicht heruntergeladen werden.");
     } finally {

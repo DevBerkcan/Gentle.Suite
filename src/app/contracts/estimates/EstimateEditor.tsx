@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, Copy, FileDown, FileText, Plus, Save, Sparkles, Trash2 } from "lucide-react";
@@ -298,15 +299,8 @@ export default function EstimateEditor({ id }: { id?: string }) {
     try {
       const current = dirty || !estimate ? await save() : estimate;
       if (!current) return;
-      const { blob } = await api.estimatePdfBlob(current.id);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Aufwandsschaetzung_${current.estimateNumber}_V${current.version}.pdf`.replace(/[^\w.\-]/g, "_");
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const { blob, fileName } = await api.estimatePdfFile(current.id, `Aufwandsschaetzung_${current.estimateNumber}_V${current.version}.pdf`);
+      saveBlob(blob, fileName);
     } catch {
       setError("PDF konnte nicht erstellt werden");
     } finally {

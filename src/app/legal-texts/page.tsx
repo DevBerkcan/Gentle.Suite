@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
@@ -69,9 +70,8 @@ export default function LegalTextsPage() {
 
   async function handleViewAttachment(id: string) {
     try {
-      const blob = await api.legalTextAttachmentBlob(id);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      const { blob, fileName } = await api.legalTextAttachmentFile(id);
+      saveBlob(blob, fileName);
     } catch {
       setError("Datei konnte nicht geladen werden");
     }
@@ -79,8 +79,8 @@ export default function LegalTextsPage() {
 
   async function handleViewPdf(id: string) {
     try {
-      const blob = await api.legalTextPdfBlob(id);
-      window.open(URL.createObjectURL(blob), "_blank");
+      const { blob, fileName } = await api.legalTextPdfFile(id);
+      saveBlob(blob, fileName);
     } catch {
       setError("PDF konnte nicht erzeugt werden");
     }
@@ -137,7 +137,7 @@ export default function LegalTextsPage() {
                           {item.content && (
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs">
                               {stand(item) && <span>Stand {stand(item)}</span>}
-                              <button onClick={() => handleViewPdf(item.id)} className="text-primary hover:underline">Als PDF ansehen</button>
+                              <button onClick={() => handleViewPdf(item.id)} className="text-primary hover:underline">PDF herunterladen</button>
                               {g.type === "Agb" && item.autoAttachToQuotes && <span className="px-2 py-0.5 rounded-full bg-background border border-border">steht am Ende jedes Angebots und Vertrags</span>}
                             </div>
                           )}

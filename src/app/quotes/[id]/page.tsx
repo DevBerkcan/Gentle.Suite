@@ -1,4 +1,5 @@
 "use client";
+import { saveBlob } from "@/lib/download";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -280,9 +281,8 @@ export default function QuoteDetailPage() {
 
   async function handlePdfDownload() {
     try {
-      const blob = await api.quotePdfBlob(id);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      const { blob, fileName } = await api.quotePdfFile(id, `Angebot_${quote?.quoteNumber ?? ""}.pdf`);
+      saveBlob(blob, fileName);
     } catch { setError("PDF konnte nicht geladen werden"); }
   }
 
