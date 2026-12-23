@@ -1,7 +1,7 @@
 "use client";
 import { saveBlob } from "@/lib/download";
 import { useEffect, useRef, useState } from "react";
-import { useFiscalYear, withFiscalYear } from "@/lib/fiscalYear";
+import { useFiscalYear, withFiscalYear, yearOf } from "@/lib/fiscalYear";
 import { ClosedYearListNotice } from "@/app/components/FiscalYear";
 import { api } from "@/lib/api";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -168,7 +168,12 @@ export default function InvoicesPage() {
   const servicePickerRef = useRef<HTMLDivElement>(null);
   const [pickerAnchor, setPickerAnchor] = useState<{ top: number; left: number } | null>(null);
 
-  const { selectedIsClosed } = useFiscalYear();
+  const { info: fiscalInfo, selected: selectedYear, selectedIsClosed } = useFiscalYear();
+  // Im laufenden Jahr liefert die API auch noch offene Rechnungen aus Vorjahren mit.
+  const carriedOverFrom = (invoiceDate?: string) => {
+    const y = yearOf(invoiceDate);
+    return fiscalInfo && selectedYear === fiscalInfo.current && y != null && y < fiscalInfo.current ? y : null;
+  };
   const load = (f: InvoiceFilters = filters, p = 1) => {
     const params = filtersToQuery(f);
     // Filter + Seite im URL halten, damit sie einen Reload überstehen.
@@ -647,7 +652,14 @@ const save = async () => {
                     className="accent-primary"
                   />
                 </td>
-                <td className="px-4 py-3 font-medium">{i.invoiceNumber}</td>
+                <td className="px-4 py-3 font-medium">
+                  <span className="whitespace-nowrap">{i.invoiceNumber}</span>
+                  {carriedOverFrom(i.invoiceDate) && (
+                    <span className="ml-2 inline-block text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap bg-orange-50 text-orange-700" title="Noch offene Rechnung aus einem abgeschlossenen Jahr">
+                      offen aus {carriedOverFrom(i.invoiceDate)}
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <span className={`text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${kindBadgeClass[i.kind] ?? kindBadgeClass.standard}`}>
                     {kindLabel[i.kind] ?? "Normal"}
