@@ -58,9 +58,12 @@ Mindestens ein Parameter. Liefert eine Liste von Treffern (leer = unbekannt):
   "street": "Hauptstr. 1", "zipCode": "40210", "city": "Düsseldorf", "country": "Deutschland",
   "industry": "Lebensmittel",
   "sourceNote": "Outlook-Anfrage vom 03.11.2026: Website-Relaunch mit Onlineshop",
-  "externalId": "hub-inquiry-8f2a91"
+  "externalId": "hub-inquiry-8f2a91",
+  "expectedRevenue": 400,
+  "channel": "instagram / bio"
 }
 ```
+`expectedRevenue` (Euro, 0 bis 10.000.000) und `channel` (höchstens 120 Zeichen) erscheinen an der Opportunity.
 Pflicht: `firstName`, `email`. Ohne `companyName` (Privatperson) wird „Vorname Nachname“ als Kundenname verwendet.
 Alles andere ist optional.
 

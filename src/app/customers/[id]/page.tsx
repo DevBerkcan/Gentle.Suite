@@ -792,7 +792,7 @@ export default function CustomerDetailPage() {
               <div key={o.id} className="bg-surface border border-border rounded-xl p-4 flex justify-between items-center">
                 <div>
                   <p className="font-medium text-sm">{o.title}</p>
-                  <p className="text-xs text-muted mt-0.5">{({ Qualification: "Qualifizierung", Proposal: "Angebot", Negotiation: "Verhandlung", ClosedWon: "Gewonnen", ClosedLost: "Verloren" } as any)[o.stage]}</p>
+                  <p className="text-xs text-muted mt-0.5">{({ Qualification: "Qualifizierung", Proposal: "Angebot", Negotiation: "Verhandlung", ClosedWon: "Gewonnen", ClosedLost: "Verloren" } as any)[o.stage]}{o.channel ? ` · Kanal: ${o.channel}` : ""}</p>
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="text-sm font-medium text-primary">{Number(o.expectedRevenue).toLocaleString("de-DE", { minimumFractionDigits: 2 })} €</span>
