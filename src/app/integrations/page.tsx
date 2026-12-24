@@ -12,6 +12,7 @@ export default function IntegrationsPage() {
   const [created, setCreated] = useState<{ name: string; plainKey: string } | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+  const [saving, setSaving] = useState("");
 
   const load = () => api.integrationKeys().then(setKeys).catch((e) => setError(e?.message || "Konnte nicht geladen werden"));
   useEffect(() => { load(); }, []);
@@ -27,6 +28,15 @@ export default function IntegrationsPage() {
   async function revoke(k: any) {
     if (!confirm(`Schlüssel „${k.name}“ (${k.prefix}…) widerrufen? Systeme, die ihn nutzen, können danach nichts mehr anlegen.`)) return;
     try { await api.revokeIntegrationKey(k.id); load(); } catch (e: any) { setError(e?.message || "Widerrufen fehlgeschlagen"); }
+  }
+  async function setFinance(k: any, allowed: boolean) {
+    if (allowed && !confirm(`Finanzzahlen für „${k.name}“ (${k.prefix}…) freigeben? Wer diesen Schlüssel hat, sieht dann Umsatz, Einnahmen, Ausgaben und überfällige Rechnungen mit Kundennamen.`)) return;
+    setError(""); setSaving(k.id);
+    try {
+      const updated = await api.setIntegrationKeyFinance(k.id, allowed);
+      setKeys((list) => list.map((x) => (x.id === k.id ? updated : x)));
+    } catch (e: any) { setError(e?.message || "Freigabe konnte nicht geändert werden"); }
+    finally { setSaving(""); }
   }
   async function copy(text: string, what: string) { await navigator.clipboard.writeText(text); setCopied(what); setTimeout(() => setCopied(""), 2000); }
 
@@ -59,17 +69,26 @@ export default function IntegrationsPage() {
         </div>
       </section>
 
-      <section className="bg-surface border border-border rounded-xl overflow-hidden mb-6">
+      <section className="bg-surface border border-border rounded-xl overflow-x-auto mb-6">
         <table className="w-full text-sm">
-          <thead className="bg-background text-left text-xs text-muted"><tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">Schlüssel</th><th className="px-4 py-2">Erzeugt</th><th className="px-4 py-2">Zuletzt genutzt</th><th className="px-4 py-2" /></tr></thead>
+          <thead className="bg-background text-left text-xs text-muted"><tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">Schlüssel</th><th className="px-4 py-2">Erzeugt</th><th className="px-4 py-2">Zuletzt genutzt</th><th className="px-4 py-2">Finanzzahlen</th><th className="px-4 py-2" /></tr></thead>
           <tbody className="divide-y divide-border">
-            {keys.length === 0 && <tr><td colSpan={5} className="px-4 py-4 text-muted">Noch keine Schlüssel.</td></tr>}
+            {keys.length === 0 && <tr><td colSpan={6} className="px-4 py-4 text-muted">Noch keine Schlüssel.</td></tr>}
             {keys.map((k) => (
               <tr key={k.id} className={k.revokedAt ? "opacity-50" : ""}>
                 <td className="px-4 py-2 font-medium"><KeyRound size={14} className="inline mr-1.5 text-muted" />{k.name}</td>
                 <td className="px-4 py-2 font-mono text-xs">{k.prefix}…</td>
                 <td className="px-4 py-2">{fmt(k.createdAt)}</td>
                 <td className="px-4 py-2">{fmt(k.lastUsedAt)}</td>
+                <td className="px-4 py-2">
+                  {/* canReadFinance fehlt, solange auf dem Server noch die ältere API läuft */}
+                  {k.revokedAt || typeof k.canReadFinance !== "boolean" ? <span className="text-muted">–</span> : (
+                    <button type="button" role="switch" aria-checked={k.canReadFinance} aria-label={`Finanzzahlen für ${k.name}`} disabled={saving === k.id} onClick={() => setFinance(k, !k.canReadFinance)} className="inline-flex items-center gap-2 disabled:opacity-50">
+                      <span className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${k.canReadFinance ? "bg-primary" : "bg-gray-300"}`}><span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${k.canReadFinance ? "translate-x-4" : ""}`} /></span>
+                      <span className="text-xs text-muted">{k.canReadFinance ? "Frei" : "Gesperrt"}</span>
+                    </button>
+                  )}
+                </td>
                 <td className="px-4 py-2 text-right">{k.revokedAt ? <span className="text-xs text-muted">widerrufen {fmt(k.revokedAt)}</span> : <button onClick={() => revoke(k)} className="text-danger text-xs hover:underline">Widerrufen</button>}</td>
               </tr>
             ))}
@@ -81,6 +100,7 @@ export default function IntegrationsPage() {
         <h2 className="font-semibold">Für GentleHub</h2>
         <div className="flex items-center gap-2"><span className="text-muted">Basis-URL:</span><code className="text-xs">{API_BASE}</code><button onClick={() => copy(API_BASE, "url")} className="text-xs text-primary">{copied === "url" ? "kopiert" : "kopieren"}</button></div>
         <p className="text-muted">Header <code>X-Api-Key: gsk_…</code>. Endpunkte: <code>GET /ping</code>, <code>GET /customers/lookup?email=…</code>, <code>POST /customers</code>, <code>POST /customers/{"{id}"}/contacts</code>. Bereits bekannte Personen werden nicht doppelt angelegt.</p>
+        <p className="text-muted">Finanzzahlen sind für jeden Schlüssel gesperrt, bis du sie oben freigibst. Gib sie nur für GentleHub frei, nicht für Websites.</p>
       </section>
     </div>
   );

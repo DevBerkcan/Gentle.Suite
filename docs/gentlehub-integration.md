@@ -102,6 +102,10 @@ nutzt (Basis `https://gentlesuite.runasp.net/api/integrations/gentlehub`, Header
 | `GET /customers/lookup?email=` | Kunde zur Absender-Adresse: exakter Kontakt (`contact_email`), sonst Firmen-Domain (`domain`, nie bei Freemail) |
 | `GET /customers/search?q=` | Suche nach Firmenname oder Kundennummer |
 | `GET /customers/{id}/context` | Kontakte, Projekte, Angebote (Kopfdaten), Verkaufschancen eines Kunden |
+| `GET /finance` | Finanzüberblick: Monatsumsatz aus Verträgen (netto), offene und überfällige Rechnungen, Einnahmen, Ausgaben, offene Angebote |
+
+`/finance` antwortet mit `403`, bis ein Admin den Schlüssel unter „Schnittstellen“ mit dem Schalter **Finanzzahlen**
+freigibt. Nur für GentleHub freigeben, nicht für Schlüssel in Websites.
 
 In GentleHub reicht dafür die Konfiguration `GentleSuite:ApiUrl` (`https://gentlesuite.runasp.net`) und
 `GentleSuite:ApiKey` (der Schlüssel aus „Schnittstellen“). Ein serverseitiger Schlüssel in Gentlesuites
@@ -113,6 +117,7 @@ appsettings ist nicht nötig.
 |---|---|
 | 400 | Ungültige Eingabe (z. B. fehlende/ungültige E-Mail) – Details im JSON (`errors` bzw. `error`). |
 | 401 | Schlüssel fehlt, ist falsch oder widerrufen. |
+| 403 | Schlüssel ist nicht für Finanzzahlen freigegeben (`/finance`). |
 | 404 | Kunde nicht gefunden (Kontakt hinzufügen). |
 | 429 | Zu viele Anfragen – kurz warten und erneut versuchen. |
 

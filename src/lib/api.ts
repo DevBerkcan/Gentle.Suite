@@ -689,6 +689,7 @@ deleteServiceItem: (id: string) =>
   // Schnittstellen: API-Schlüssel für GentleHub & Co.
   integrationKeys: () => apiFetch<any[]>("/integration-keys"),
   createIntegrationKey: (name: string) => apiFetch<any>("/integration-keys", { method: "POST", body: JSON.stringify({ name }) }),
+  setIntegrationKeyFinance: (id: string, allowed: boolean) => apiFetch<any>(`/integration-keys/${id}/finance-access`, { method: "PUT", body: JSON.stringify({ allowed }) }),
   revokeIntegrationKey: (id: string) => apiFetch<any>(`/integration-keys/${id}/revoke`, { method: "POST" }),
   // Website-Rechtstexte-Generator (Konfiguration je Kunde)
   websiteLegal: (customerId: string) => apiFetch<any>(`/website-legal/${customerId}`),
